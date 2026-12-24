@@ -1,0 +1,8 @@
+{
+  "id": "w1_invoice",
+  "name": "Invoice processing",
+  "version": "1.0.0",
+  "handler": "invoice",
+  "description": "Ingest PDF/XML meta → extract → validate → dup check → approval if >1000 → post to accounting",
+  "steps": ["ingest", "extract", "validate", "dup_check", "approval", "post_accounting"]
+}

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.mypy_cache/
+node_modules/
+frontend/dist/
+data/*.db
+outbox/*.json
+files/**
+!files/.gitkeep
+alerts/*.json
+!alerts/.gitkeep
+.env
+.DS_Store

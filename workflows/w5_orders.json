@@ -1,0 +1,8 @@
+{
+  "id": "w5_orders",
+  "name": "Order fulfillment",
+  "version": "1.0.0",
+  "handler": "orders",
+  "description": "Webhook → payment → stock reserve → shipment → invoice → email; retries then dead-letter",
+  "steps": ["webhook", "payment", "stock_reserve", "shipment", "invoice_email", "dead_letter"]
+}

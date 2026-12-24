@@ -1,0 +1,8 @@
+{
+  "id": "w4_support",
+  "name": "Support triage",
+  "version": "1.0.0",
+  "handler": "support",
+  "description": "Classify ticket → FAQ auto-draft if conf≥0.85 else human queue; SLA escalate after 4h",
+  "steps": ["intake", "classify", "route", "sla_scan"]
+}

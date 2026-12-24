@@ -1,0 +1,8 @@
+{
+  "id": "w2_leads",
+  "name": "Lead capture",
+  "version": "1.0.0",
+  "handler": "leads",
+  "description": "Webhook → dedupe email → score → CRM upsert → round-robin owner → alert if ≥70",
+  "steps": ["webhook", "dedupe", "score", "crm_upsert", "round_robin", "alert"]
+}

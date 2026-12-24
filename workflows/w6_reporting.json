@@ -1,0 +1,8 @@
+{
+  "id": "w6_reporting",
+  "name": "KPI reporting",
+  "version": "1.0.0",
+  "handler": "reporting",
+  "description": "Sync KPI snapshot + email digest",
+  "steps": ["sync_kpis", "email_digest"]
+}
