@@ -43,3 +43,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cd backend && PYTHONPATH=. pytest ../tests -q
 ```
+
+## About the code
+
+This project was made with AI assistance. All fixing and code review was done by me ([BlackMirza01](https://github.com/BlackMirza01)).
