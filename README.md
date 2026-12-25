@@ -4,6 +4,33 @@ Back-office automations demo for Bottega: mock shop / CRM / helpdesk / accountin
 
 In production I'd run these in n8n queue mode; this repo is the mock systems + equivalent automation logic so the demo works offline.
 
+## What was fixed and improved
+
+After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
+
+**Security**
+
+- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
+- Login attempts are limited to 5 failures per 15 minutes for each address and email.
+- Public webhooks require an HMAC-SHA256 signature, and bodies over 1 MB are rejected.
+- Only approvers and admins can approve or reject invoices.
+- File reads cannot leave the storage folder.
+
+**Correctness**
+
+- An order counts as paid only when the payload explicitly says so.
+- The failure switch used for demos can no longer be triggered through a public webhook.
+
+**Setup and packages**
+
+- `run.sh` now finds its `.env` file, so the API starts, and it works on Windows (Git Bash).
+
+**Testing**
+
+- 29 automated backend tests pass, including new ones for these fixes.
+- The app was started from a clean copy, then checked for page loading, login, rejected wrong passwords and API responses.
+- GitHub Actions runs linting, tests, dependency audits and a secret scan on every push.
+
 ## Run
 
 ```bash
