@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
@@ -33,8 +32,8 @@ def run(
     sku = (payload.get("sku") or "").strip()
     qty = int(payload.get("qty") or 1)
     amount = float(payload.get("amount") or 0)
-    payment_ok = payload.get("payment_ok")
-    force_fail = payload.get("force_fail")  # optional step name to fail for demos/tests
+    payment_ok = payload.get("payment_ok") is True
+    force_fail = payload.get("force_fail")  # step name to fail; only reachable from authenticated manual runs
 
     if not external_id or not email or not sku:
         return {
@@ -66,7 +65,7 @@ def run(
         db.flush()
 
     # --- payment check ---
-    if force_fail == "payment" or payment_ok is False:
+    if force_fail == "payment" or not payment_ok:
         order.payment_status = "failed"
         order.retries += 1
         steps.append(_step("payment", {"ok": False, "retries": order.retries}, ok=False))

@@ -23,5 +23,8 @@ def save_text(text: str, *, filename: str, folder: str = "uploads") -> Path:
 
 
 def read_relative(rel: str) -> bytes:
-    path = FILES_DIR / rel
+    root = FILES_DIR.resolve()
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError("path escapes the files directory")
     return path.read_bytes()

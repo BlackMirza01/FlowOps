@@ -13,11 +13,12 @@ from flowops.seed import seed_all
 async def lifespan(_: FastAPI):
     get_settings()
     database.init_db()
-    db = database.SessionLocal()
-    try:
-        seed_all(db)
-    finally:
-        db.close()
+    if get_settings().seed_demo_data:
+        db = database.SessionLocal()
+        try:
+            seed_all(db)
+        finally:
+            db.close()
     yield
 
 
@@ -25,12 +26,14 @@ app = FastAPI(title="FlowOps", version="0.1.0", lifespan=lifespan)
 
 settings = get_settings()
 origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+if not origins:
+    raise RuntimeError("FLOWOPS_CORS_ORIGINS must list at least one origin")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins or ["*"],
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth_routes.router)

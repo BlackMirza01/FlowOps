@@ -1,5 +1,6 @@
 """JWT login helpers. Demo user is seeded as ops@bottega.local."""
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -55,3 +56,14 @@ def get_current_user(
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User gone")
     return user
+
+
+def require_roles(*roles: str) -> Callable[..., User]:
+    """Dependency factory: admins always pass, everyone else needs one of `roles`."""
+
+    def _dep(user: User = Depends(get_current_user)) -> User:
+        if user.role != "admin" and user.role not in roles:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient role")
+        return user
+
+    return _dep

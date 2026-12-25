@@ -1,15 +1,24 @@
 """Mock shop / CRM / helpdesk / accounting endpoints with seed data."""
 
-from typing import Any, Optional
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from flowops.auth import get_current_user
 from flowops.database import get_db
-from flowops.models import AccountingEntry, Contact, Invoice, Product, ShopOrder, Ticket, User, Vendor
+from flowops.models import (
+    AccountingEntry,
+    Contact,
+    Invoice,
+    Product,
+    ShopOrder,
+    Ticket,
+    User,
+    Vendor,
+)
 
 router = APIRouter(prefix="/mocks", tags=["mocks"])
 

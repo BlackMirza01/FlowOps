@@ -1,9 +1,10 @@
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from flowops.api.webhook_auth import verified_json
 from flowops.auth import get_current_user
 from flowops.database import get_db
 from flowops.models import User
@@ -58,14 +59,15 @@ def run_one(
 
 
 @router.post("/webhooks/leads")
-def webhook_leads(payload: dict[str, Any], db: Session = Depends(get_db)):
-    # Public webhook — no auth, mirrors n8n webhook node.
+def webhook_leads(payload: dict[str, Any] = Depends(verified_json), db: Session = Depends(get_db)):
     run = runner.run_workflow(db, "w2_leads", payload, trigger="webhook")
     return _run_out(run)
 
 
 @router.post("/webhooks/orders")
-def webhook_orders(payload: dict[str, Any], db: Session = Depends(get_db)):
+def webhook_orders(payload: dict[str, Any] = Depends(verified_json), db: Session = Depends(get_db)):
+    # `force_fail` is a demo hook for authenticated manual runs; outside callers may not use it.
+    payload.pop("force_fail", None)
     run = runner.run_workflow(db, "w5_orders", payload, trigger="webhook")
     return _run_out(run)
 

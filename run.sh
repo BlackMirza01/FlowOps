@@ -12,6 +12,15 @@ pip install -q -r requirements.txt
 
 mkdir -p data outbox files alerts
 
+if [[ ! -f .env ]]; then
+  {
+    printf 'FLOWOPS_SECRET_KEY=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    printf 'FLOWOPS_WEBHOOK_SECRET=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+    printf 'FLOWOPS_DEMO_PASSWORD=%s\n' "$(python3 -c 'import secrets; print(secrets.token_urlsafe(12))')"
+    printf 'FLOWOPS_SEED_DEMO_DATA=true\n'
+  } > .env
+fi
+
 # API
 (
   cd backend
@@ -36,5 +45,5 @@ trap cleanup EXIT INT TERM
 
 echo "FlowOps API  http://127.0.0.1:8105"
 echo "FlowOps UI   http://127.0.0.1:5205"
-echo "Login: ops@bottega.local / password123"
+echo "Demo users: ops@bottega.local, approver@bottega.local (password: FLOWOPS_DEMO_PASSWORD in .env)"
 wait

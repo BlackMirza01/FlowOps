@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from flowops.auth import get_current_user
+from flowops.auth import get_current_user, require_roles
 from flowops.database import get_db
 from flowops.models import DeadLetter, Invoice, KpiSnapshot, RunLog, User
 from flowops.workflows.handlers import invoice as invoice_handler
@@ -90,7 +90,7 @@ def decide_approval(
     invoice_id: int,
     body: ApproveIn,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("approver")),
 ):
     try:
         inv = invoice_handler.approve_invoice(db, invoice_id, approve=body.approve)
