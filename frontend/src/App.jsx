@@ -25,8 +25,8 @@ async function api(path, { token, method = 'GET', body } = {}) {
 }
 
 function Login({ onLogin }) {
-  const [email, setEmail] = useState('ops@bottega.local')
-  const [password, setPassword] = useState('password123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
