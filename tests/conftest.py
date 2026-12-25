@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -10,6 +11,8 @@ from sqlalchemy.pool import StaticPool
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 sys.path.insert(0, str(BACKEND))
+os.environ.setdefault("FLOWOPS_SECRET_KEY", "test-only-key-0123456789abcdef0123456789")
+os.environ.setdefault("FLOWOPS_WEBHOOK_SECRET", "test-only-webhook-0123456789abcdef012345")
 
 from flowops.config import get_settings  # noqa: E402
 from flowops.database import Base, get_db  # noqa: E402
@@ -58,7 +61,7 @@ def client(tmp_path, monkeypatch):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = TestingSession()
-    seed_all(db)
+    seed_all(db, demo_password="password123")
     db.close()
 
     def _override():
@@ -75,6 +78,32 @@ def client(tmp_path, monkeypatch):
 
     app.dependency_overrides.clear()
     get_settings.cache_clear()
+
+
+@pytest.fixture()
+def approver_header(client):
+    c, _, _ = client
+    r = c.post("/auth/login", json={"email": "approver@bottega.local", "password": "password123"})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.fixture()
+def signed_post(client):
+    """POST JSON to a webhook with a valid HMAC signature."""
+    import json
+
+    from flowops.api.webhook_auth import sign_body
+    from flowops.config import get_settings
+
+    c, _, _ = client
+
+    def _post(path, payload, *, secret=None):
+        body = json.dumps(payload).encode()
+        sig = sign_body(body, secret or get_settings().webhook_secret)
+        return c.post(path, content=body, headers={"Content-Type": "application/json", "X-Signature": sig})
+
+    return _post
 
 
 @pytest.fixture()

@@ -1,10 +1,8 @@
 """Happy paths for W1–W6, failure→E1, lead dedupe, unsubscribe, approval gate."""
 
-from pathlib import Path
 
-from flowops.models import Contact, DeadLetter, Invoice, RunLog
+from flowops.models import Contact, DeadLetter, RunLog
 from flowops.workflows.runner import run_workflow
-
 
 SAMPLE_XML = """
 <Invoice>
@@ -48,7 +46,7 @@ def test_w1_invoice_happy_path(client, auth_header):
     assert (tmp / "files" / "invoices").exists()
 
 
-def test_w1_approval_gate(client, auth_header):
+def test_w1_approval_gate(client, auth_header, approver_header):
     c, Session, _ = client
     r = c.post(
         "/workflows/w1_invoice/run",
@@ -64,7 +62,7 @@ def test_w1_approval_gate(client, auth_header):
 
     decided = c.post(
         f"/ops/approvals/{invoice_id}",
-        headers=auth_header,
+        headers=approver_header,
         json={"approve": True},
     )
     assert decided.status_code == 200
@@ -90,7 +88,7 @@ def test_w1_duplicate_fails_to_error_log(client, auth_header):
     assert alerts, "E1 should write an alert file"
 
 
-def test_w2_leads_and_dedupe(client, auth_header):
+def test_w2_leads_and_dedupe(client, auth_header, signed_post):
     c, Session, tmp = client
     payload = {
         "email": "buyer@acme-corp.example",
@@ -98,14 +96,14 @@ def test_w2_leads_and_dedupe(client, auth_header):
         "company": "Acme Corp",
         "source": "referral",
     }
-    a = c.post("/workflows/webhooks/leads", json=payload)
+    a = signed_post("/workflows/webhooks/leads", payload)
     assert a.status_code == 200
     assert a.json()["status"] == "success"
     assert a.json()["output_payload"]["created"] is True
     score = a.json()["output_payload"]["score"]
     assert 0 <= score <= 100
 
-    b = c.post("/workflows/webhooks/leads", json={**payload, "name": "Buyer One Updated"})
+    b = signed_post("/workflows/webhooks/leads", {**payload, "name": "Buyer One Updated"})
     assert b.json()["output_payload"]["created"] is False
     assert b.json()["output_payload"]["contact_id"] == a.json()["output_payload"]["contact_id"]
 
@@ -176,11 +174,11 @@ def test_w4_support_faq_and_sla(client, auth_header):
     assert ticket_id in esc.json()["output_payload"]["escalated"]
 
 
-def test_w5_orders_happy_and_dead_letter(client, auth_header):
+def test_w5_orders_happy_and_dead_letter(client, auth_header, signed_post):
     c, Session, _ = client
-    ok = c.post(
+    ok = signed_post(
         "/workflows/webhooks/orders",
-        json={
+        {
             "order_id": "ORD-1",
             "email": "shopper@example.com",
             "sku": "MUG-01",
@@ -194,10 +192,10 @@ def test_w5_orders_happy_and_dead_letter(client, auth_header):
     assert ok.json()["output_payload"]["tracking"]
 
     # Exhaust retries into dead-letter.
-    for i in range(3):
-        fail = c.post(
+    for _ in range(3):
+        fail = signed_post(
             "/workflows/webhooks/orders",
-            json={
+            {
                 "order_id": "ORD-FAIL",
                 "email": "x@example.com",
                 "sku": "MUG-01",
