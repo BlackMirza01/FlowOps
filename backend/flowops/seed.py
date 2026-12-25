@@ -1,12 +1,12 @@
 """Seed demo users, owners, catalog, and a few sample records."""
 
-import os
 import secrets
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from flowops.auth import hash_password
+from flowops.config import get_settings
 from flowops.models import Contact, LeadOwner, Product, Ticket, User, Vendor
 
 DEMO_USERS = (
@@ -16,14 +16,15 @@ DEMO_USERS = (
 
 
 def seed_all(db: Session, demo_password: str | None = None) -> None:
-    password = demo_password or os.environ.get("FLOWOPS_DEMO_PASSWORD") or secrets.token_urlsafe(12)
+    configured = demo_password or get_settings().demo_password
+    password = configured or secrets.token_urlsafe(12)
     password_hash = hash_password(password)
     created = False
     for email, name, role in DEMO_USERS:
         if db.scalar(select(User).where(User.email == email)) is None:
             db.add(User(email=email, password_hash=password_hash, name=name, role=role))
             created = True
-    if created and demo_password is None and not os.environ.get("FLOWOPS_DEMO_PASSWORD"):
+    if created and not configured:
         print(f"Demo users created ({', '.join(u[0] for u in DEMO_USERS)}); password: {password}")
 
     if db.scalar(select(LeadOwner).limit(1)) is None:

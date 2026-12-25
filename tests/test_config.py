@@ -25,3 +25,10 @@ def test_demo_data_is_off_by_default(monkeypatch):
     monkeypatch.setenv("FLOWOPS_SECRET_KEY", GOOD)
     monkeypatch.setenv("FLOWOPS_WEBHOOK_SECRET", GOOD)
     assert Settings(_env_file=None).seed_demo_data is False
+
+
+def test_demo_password_is_read_from_env_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("FLOWOPS_DEMO_PASSWORD", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("FLOWOPS_SECRET_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nFLOWOPS_WEBHOOK_SECRET=yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nFLOWOPS_DEMO_PASSWORD=from-env-file\n")
+    assert Settings(_env_file=env_file).demo_password == "from-env-file"

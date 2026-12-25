@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     faq_confidence_gate: float = 0.85
     order_max_retries: int = 3
     seed_demo_data: bool = False
+    # Shared password for the demo users; a random one is generated when empty
+    demo_password: str = ""
     login_max_failures: int = 5
     login_window_seconds: int = 900
     max_webhook_body_bytes: int = 1_000_000
