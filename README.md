@@ -4,26 +4,20 @@ Back-office automations demo for Bottega: mock shop / CRM / helpdesk / accountin
 
 In production I'd run these in n8n queue mode; this repo is the mock systems + equivalent automation logic so the demo works offline.
 
-## What was fixed and improved
+## Challenges and fixes
 
 After the first version, the project went through a round of review, fixes and testing. The commit history shows each step.
 
-**Security**
-
-- The app refuses to start without a strong secret key. Keys and demo passwords come from `.env` instead of the source code.
-- Login attempts are limited to 5 failures per 15 minutes for each address and email.
-- Public webhooks require an HMAC-SHA256 signature, and bodies over 1 MB are rejected.
-- Only approvers and admins can approve or reject invoices.
-- File reads cannot leave the storage folder.
-
-**Correctness**
-
-- An order counts as paid only when the payload explicitly says so.
-- The failure switch used for demos can no longer be triggered through a public webhook.
-
-**Setup and packages**
-
-- `run.sh` now finds its `.env` file, so the API starts, and it works on Windows (Git Bash).
+| Problem | Fix |
+|---|---|
+| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
+| Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
+| Public webhooks were not authenticated | They require an HMAC-SHA256 signature, and bodies over 1 MB are rejected |
+| Invoice decisions were not restricted by role | Only approvers and admins can approve or reject |
+| File reads needed to be confined | They cannot leave the storage folder |
+| An order could count as paid without saying so | The payload must say so explicitly |
+| A public webhook could trigger the demo failure switch | It no longer can |
+| `run.sh` did not find its `.env` file, so the API failed to start | It finds the file, and works on Windows (Git Bash) |
 
 **Testing**
 
