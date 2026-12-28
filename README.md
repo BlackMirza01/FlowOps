@@ -10,7 +10,6 @@ After the first version, the project went through a round of review, fixes and t
 
 | Problem | Fix |
 |---|---|
-| Keys and demo passwords were in the source code | They come from `.env`, and the app won't start without a strong secret key |
 | Login attempts were not limited | 5 failures per 15 minutes are allowed for each address and email |
 | Public webhooks were not authenticated | They require an HMAC-SHA256 signature, and bodies over 1 MB are rejected |
 | Invoice decisions were not restricted by role | Only approvers and admins can approve or reject |
